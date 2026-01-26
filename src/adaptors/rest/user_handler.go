@@ -2,9 +2,9 @@ package rest
 
 import (
 	"go-api/src/domain/model"
-	"go-api/src/ports/handler"
 	"go-api/src/ports/repository"
 	"go-api/src/ports/service"
+	"net/http"
 )
 
 type UserHandler struct {
@@ -12,8 +12,10 @@ type UserHandler struct {
 	UserService service.UserService
 }
 
-func NewUserHandler(s service.UserService) handler.UserHandler {
-	return &UserHandler{
+func RegisterUserHandler(mux *http.ServeMux, s service.UserService) {
+	handler := &UserHandler{
 		UserService: s,
 	}
+
+	RegisterCRUD(mux, "/users", handler)
 }

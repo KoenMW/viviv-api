@@ -4,6 +4,7 @@ import (
 	"go-api/src/adaptors/db"
 	"go-api/src/adaptors/rest"
 	"go-api/src/domain/service"
+	"go-api/src/prometheus"
 	"log"
 	"net/http"
 
@@ -22,12 +23,12 @@ func main() {
 	dbAdapter := db.NewBun()
 
 	userRepo := db.NewUserRepository(dbAdapter)
-
 	userService := service.NewUserService(userRepo)
-	UserHandler := rest.NewUserHandler(userService)
+	rest.RegisterUserHandler(mux, userService)
 
-	rest.RegisterCRUD(mux, "/users", UserHandler)
+	handler := prometheus.PrometheusMiddleware(mux)
+	handler = rest.CORSHandler(handler)
 
 	log.Println("Starting server on :8080")
-	log.Fatal(http.ListenAndServe(":8080", rest.CORSHandler(mux)))
+	log.Fatal(http.ListenAndServe(":8080", handler))
 }

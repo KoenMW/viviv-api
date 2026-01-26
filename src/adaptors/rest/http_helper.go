@@ -5,6 +5,7 @@ import (
 	"errors"
 	"go-api/src/domain/core"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
@@ -72,24 +73,20 @@ func ParsePathID(r *http.Request) (uuid.UUID, error) {
 
 	return id, nil
 }
-
 func CORSHandler(next http.Handler) http.Handler {
 	env := os.Getenv("ENV")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("CORSHandler: Handling request %s %s", r.Method, r.URL.Path)
 		origin := r.Header.Get("Origin")
 
-		if env == "dev" {
-			w.Header().Set("Access-Control-Allow-Origin", "*")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		if env == "dev" || strings.HasSuffix(origin, ".github.io") {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
 		}
 
-		if strings.HasSuffix(origin, ".github.io") {
-			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		}
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
