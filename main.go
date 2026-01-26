@@ -3,6 +3,7 @@ package main
 import (
 	"go-api/src/adaptors/db"
 	"go-api/src/adaptors/rest"
+	"go-api/src/auth"
 	"go-api/src/domain/service"
 	"go-api/src/prometheus"
 	"log"
@@ -14,6 +15,7 @@ import (
 func main() {
 	godotenv.Load()
 
+	authService := auth.NewAuthService()
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -24,7 +26,7 @@ func main() {
 
 	userRepo := db.NewUserRepository(dbAdapter)
 	userService := service.NewUserService(userRepo)
-	rest.RegisterUserHandler(mux, userService)
+	rest.RegisterUserHandler(mux, authService, userService)
 
 	handler := prometheus.PrometheusMiddleware(mux)
 	handler = rest.CORSHandler(handler)
