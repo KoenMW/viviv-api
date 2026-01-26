@@ -1,8 +1,8 @@
 package service
 
 import (
-	"go-api/domain/model"
-	"go-api/ports/repository"
+	"go-api/src/domain/model"
+	"go-api/src/ports/repository"
 )
 
 type UserService = interface {

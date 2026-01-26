@@ -2,7 +2,7 @@ package model
 
 import (
 	"errors"
-	"go-api/domain/core"
+	"go-api/src/domain/core"
 	"net/mail"
 	"time"
 

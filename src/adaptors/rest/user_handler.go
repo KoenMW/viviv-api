@@ -1,10 +1,10 @@
 package rest
 
 import (
-	"go-api/domain/model"
-	"go-api/ports/handler"
-	"go-api/ports/repository"
-	"go-api/ports/service"
+	"go-api/src/domain/model"
+	"go-api/src/ports/handler"
+	"go-api/src/ports/repository"
+	"go-api/src/ports/service"
 )
 
 type UserHandler struct {

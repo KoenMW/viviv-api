@@ -3,10 +3,10 @@ package db
 import (
 	"context"
 	"errors"
-	"go-api/domain/core"
-	"go-api/domain/model"
+	"go-api/src/domain/core"
+	"go-api/src/domain/model"
 
-	dbPort "go-api/ports/db"
+	dbPort "go-api/src/ports/db"
 
 	"github.com/google/uuid"
 )

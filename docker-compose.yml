@@ -1,7 +1,7 @@
 services:
   go-api:
     build:
-      context: ./src
+      context: ./
       dockerfile: Dockerfile
     container_name: go-api
     ports:

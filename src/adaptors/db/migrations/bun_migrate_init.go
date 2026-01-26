@@ -2,9 +2,9 @@ package migration
 
 import (
 	"context"
-	"go-api/domain/model"
-	"go-api/ports/db"
-	"go-api/ports/migration"
+	"go-api/src/domain/model"
+	"go-api/src/ports/db"
+	"go-api/src/ports/migration"
 )
 
 type Migrations struct {

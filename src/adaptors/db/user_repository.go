@@ -1,9 +1,9 @@
 package db
 
 import (
-	"go-api/domain/model"
-	dbPort "go-api/ports/db"
-	"go-api/ports/repository"
+	"go-api/src/domain/model"
+	dbPort "go-api/src/ports/db"
+	"go-api/src/ports/repository"
 )
 
 type UserRepository struct {

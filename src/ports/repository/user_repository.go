@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"go-api/domain/model"
+	"go-api/src/domain/model"
 )
 
 type UserRepository interface {

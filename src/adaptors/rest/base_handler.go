@@ -1,9 +1,9 @@
 package rest
 
 import (
-	"go-api/domain/model"
-	"go-api/ports/repository"
-	"go-api/ports/service"
+	"go-api/src/domain/model"
+	"go-api/src/ports/repository"
+	"go-api/src/ports/service"
 	"net/http"
 
 	"github.com/google/uuid"

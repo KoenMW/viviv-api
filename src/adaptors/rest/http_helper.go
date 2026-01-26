@@ -3,7 +3,7 @@ package rest
 import (
 	"encoding/json"
 	"errors"
-	"go-api/domain/core"
+	"go-api/src/domain/core"
 	"io"
 	"net/http"
 	"os"

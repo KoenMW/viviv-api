@@ -8,7 +8,7 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o server ./app
+RUN go build -o server ./
 
 FROM alpine:3.19
 

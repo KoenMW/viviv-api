@@ -2,7 +2,7 @@ package repository
 
 import (
 	"context"
-	"go-api/domain/model"
+	"go-api/src/domain/model"
 
 	"github.com/google/uuid"
 )

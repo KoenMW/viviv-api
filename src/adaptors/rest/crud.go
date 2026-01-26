@@ -1,7 +1,7 @@
 package rest
 
 import (
-	"go-api/ports/handler"
+	"go-api/src/ports/handler"
 	"net/http"
 )
 

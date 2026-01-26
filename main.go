@@ -1,9 +1,9 @@
 package main
 
 import (
-	"go-api/adaptors/db"
-	"go-api/adaptors/rest"
-	"go-api/domain/service"
+	"go-api/src/adaptors/db"
+	"go-api/src/adaptors/rest"
+	"go-api/src/domain/service"
 	"log"
 	"net/http"
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"go-api/ports/db"
+	"go-api/src/ports/db"
 	"os"
 
 	"github.com/uptrace/bun"

@@ -2,9 +2,9 @@ package service
 
 import (
 	"context"
-	"go-api/domain/helper"
-	"go-api/domain/model"
-	"go-api/ports/repository"
+	"go-api/src/domain/helper"
+	"go-api/src/domain/model"
+	"go-api/src/ports/repository"
 
 	"github.com/google/uuid"
 )
