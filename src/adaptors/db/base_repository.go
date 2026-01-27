@@ -11,18 +11,18 @@ import (
 	"github.com/google/uuid"
 )
 
-type Repository[T model.BaseEntity] struct {
+type BaseRepository[T model.BaseEntity] struct {
 	db   dbPort.DB
 	zero T
 }
 
-func NewRepository[T model.BaseEntity](db dbPort.DB) *Repository[T] {
-	repo := &Repository[T]{db: db, zero: model.NewEntity[T]()}
+func NewBaseRepository[T model.BaseEntity](db dbPort.DB) *BaseRepository[T] {
+	repo := &BaseRepository[T]{db: db, zero: model.NewEntity[T]()}
 
 	return repo
 }
 
-func (r *Repository[T]) Create(ctx context.Context, entity T) (T, error) {
+func (r *BaseRepository[T]) Create(ctx context.Context, entity T) (T, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
 		return r.zero, err
@@ -32,7 +32,7 @@ func (r *Repository[T]) Create(ctx context.Context, entity T) (T, error) {
 	return entity, err
 }
 
-func (r *Repository[T]) GetByID(ctx context.Context, id uuid.UUID) (T, error) {
+func (r *BaseRepository[T]) GetByID(ctx context.Context, id uuid.UUID) (T, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
 		return r.zero, err
@@ -51,7 +51,7 @@ func (r *Repository[T]) GetByID(ctx context.Context, id uuid.UUID) (T, error) {
 	return entity, nil
 }
 
-func (r *Repository[T]) Update(ctx context.Context, entity T) (T, error) {
+func (r *BaseRepository[T]) Update(ctx context.Context, entity T) (T, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
 		return r.zero, err
@@ -63,7 +63,7 @@ func (r *Repository[T]) Update(ctx context.Context, entity T) (T, error) {
 	return entity, err
 }
 
-func (r *Repository[T]) Delete(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
+func (r *BaseRepository[T]) Delete(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
 		return uuid.Nil, err
@@ -85,7 +85,7 @@ func (r *Repository[T]) Delete(ctx context.Context, id uuid.UUID) (uuid.UUID, er
 	return id, nil
 }
 
-func (r *Repository[T]) List(ctx context.Context, perPage, page int) ([]T, error) {
+func (r *BaseRepository[T]) List(ctx context.Context, perPage, page int) ([]T, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
 		return nil, err
@@ -106,7 +106,7 @@ func (r *Repository[T]) List(ctx context.Context, perPage, page int) ([]T, error
 	return entities, nil
 }
 
-func (r *Repository[T]) Count(ctx context.Context) (int, error) {
+func (r *BaseRepository[T]) Count(ctx context.Context) (int, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
 		return 0, err
