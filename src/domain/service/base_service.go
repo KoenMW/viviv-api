@@ -48,7 +48,7 @@ func (s *BaseService[T, DTO, CreateDTO, Repository]) GetByID(ctx context.Context
 		return zero, err
 	}
 	var dto DTO = model.NewEntity[DTO]()
-	dto.RecieveEntity(e)
+	dto.ReceiveEntity(e)
 
 	return dto, nil
 }
@@ -64,7 +64,7 @@ func (s *BaseService[T, DTO, CreateDTO, Repository]) Update(ctx context.Context,
 	dto.ApplyToEntity(entity)
 	entity.SetID(id)
 	entity.SetUpdatedAt()
-	e, err := s.repo.Update(ctx, entity)
+	e, err := s.repo.Update(ctx, id, entity)
 	if err != nil {
 		return zero, err
 	}

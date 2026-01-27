@@ -14,3 +14,17 @@ var EmptyEmail = "email cannot be empty"
 var InvalidEmail = "invalid email address"
 
 var UnableToReadBody = "unable to read request body"
+
+var EntityNotFound = "entity not found"
+var InvalidTopicID = "invalid topic ID"
+var EmptyContent = "content cannot be empty"
+var EmptyTitle = "title cannot be empty"
+var EmptyColor = "color cannot be empty"
+var EmptyId = "id cannot be empty"
+var InvalidQuestionnaireID = "invalid questionnaire ID"
+var DBUnavailable = "database unavailable"
+var NoRowsAffected = "no rows affected"
+
+var UnauthorizedAccess = "unauthorized access"
+var MissingAuthToken = "missing authentication token"
+var EmptyRole = "role cannot be empty"

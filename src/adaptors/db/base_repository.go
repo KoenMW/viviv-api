@@ -51,14 +51,14 @@ func (r *BaseRepository[T]) GetByID(ctx context.Context, id uuid.UUID) (T, error
 	return entity, nil
 }
 
-func (r *BaseRepository[T]) Update(ctx context.Context, entity T) (T, error) {
+func (r *BaseRepository[T]) Update(ctx context.Context, id uuid.UUID, entity T) (T, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
 		return r.zero, err
 	}
 
 	_, err = db.NewUpdate().Model(entity).Where(
-		core.WhereId, entity.GetId(),
+		core.WhereId, id,
 	).Exec(ctx)
 	return entity, err
 }

@@ -24,10 +24,6 @@ func (u *User) SetID(id uuid.UUID) {
 	u.ID = id
 }
 
-func (u *User) GetId() uuid.UUID {
-	return u.ID
-}
-
 func (u *User) SetCreatedAt() {
 	u.CreatedAt = time.Now().UTC()
 }
@@ -42,15 +38,35 @@ type UserDTO struct {
 	Email string    `json:"email"`
 }
 
+func (dto *UserDTO) GetID() uuid.UUID {
+	return dto.ID
+}
+
 func (dto *UserDTO) ApplyToEntity(entity *User) {
 	entity.Name = dto.Name
 	entity.Email = dto.Email
 }
 
-func (dto *UserDTO) RecieveEntity(entity *User) {
+func (dto *UserDTO) ReceiveEntity(entity *User) {
 	dto.ID = entity.ID
 	dto.Name = entity.Name
 	dto.Email = entity.Email
+}
+
+func (dto *UserDTO) Validate() error {
+	if dto.Name == "" {
+		return errors.New(core.EmptyName)
+	}
+	if dto.Name != "" && len(dto.Name) > 100 {
+		return errors.New(core.NameTooLong)
+	}
+	if dto.Email == "" {
+		return errors.New(core.EmptyEmail)
+	}
+	if _, err := mail.ParseAddress(dto.Email); err != nil {
+		return errors.New(core.InvalidEmail)
+	}
+	return nil
 }
 
 type CreateUserDTO struct {

@@ -8,7 +8,6 @@ import (
 
 type BaseEntity interface {
 	SetID(id uuid.UUID)
-	GetId() uuid.UUID
 	SetCreatedAt()
 	SetUpdatedAt()
 }
@@ -19,8 +18,10 @@ func NewEntity[T any]() T {
 }
 
 type BaseDTO[E BaseEntity] interface {
+	GetID() uuid.UUID
 	ApplyToEntity(entity E)
-	RecieveEntity(entity E)
+	ReceiveEntity(entity E)
+	Validate() error
 }
 
 type BaseCreateDTO[E BaseEntity] interface {
