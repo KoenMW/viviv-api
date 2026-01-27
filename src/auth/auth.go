@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -129,8 +128,6 @@ func (a *authMiddleware) SelfOrAdmin(next http.HandlerFunc) http.HandlerFunc {
 			})
 			return
 		}
-
-		fmt.Println("User ID:", user.ID, "Path ID:", id)
 
 		if user.ID != id.String() && !user.IsAdmin() {
 			rest.WriteJSONResponse(w, http.StatusForbidden, &map[string]string{
