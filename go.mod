@@ -72,6 +72,7 @@ require (
 )
 
 require (
+	github.com/cridenour/go-postgis v1.0.1
 	github.com/go-pkgz/auth v1.25.1
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/prometheus/client_golang v1.23.2

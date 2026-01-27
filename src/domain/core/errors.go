@@ -30,3 +30,30 @@ var MissingAuthToken = "missing authentication token"
 var EmptyRole = "role cannot be empty"
 
 var ErrMissingField = "missing required field"
+
+var (
+	InvalidID            = "invalid id"
+	ProviderNotFound     = "provider not found"
+	InvalidScore         = "invalid score"
+	InvalidTopic         = "invalid topic"
+	MissingID            = "missing id"
+	MissingTopic         = "missing topic"
+	TopicNotFound        = "topic not found"
+	InvalidResultAmount  = "invalid amount of results"
+	InvalidAlpha         = "alpha value must be greater or equal to 1.0"
+	MissingScores        = "no scores were provided"
+	DuplicateCategories  = "duplicate categories"
+	PostcodeNotSupported = "this postcode is not supported"
+)
+
+var (
+	EmptyCity        = "empty city"
+	EmptyPostcode    = "empty postcode"
+	EmptyStreet      = "empty street"
+	EmptyHouseNumber = "empty house number"
+	EmptyTopic       = "empty topic"
+	EmptyCoordsX     = "empty coords X"
+	EmptyCoordsY     = "empty coords Y"
+	EmptyCode        = "empty postcode"
+	EmptyID          = "empty id"
+)
