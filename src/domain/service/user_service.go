@@ -48,6 +48,6 @@ func (s *UserService) GetOrCreateByOAuthID(ctx context.Context, pUser *token.Use
 
 func NewUserService(repo repository.UserRepository) service.UserService {
 	return &UserService{
-		BaseService: NewBaseService[*model.User, *model.UserDTO, *model.CreateUserDTO](repo),
+		BaseService: &BaseService[*model.User, *model.UserDTO, *model.CreateUserDTO, repository.UserRepository]{repo: repo},
 	}
 }

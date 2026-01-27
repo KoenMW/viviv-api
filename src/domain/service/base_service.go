@@ -9,17 +9,11 @@ import (
 	"github.com/google/uuid"
 )
 
-type BaseService[T model.BaseEntity, DTO model.BaseDTO[T], CreateDTO model.BaseCreateDTO[T], Repository repository.BaseRepository[T]] struct {
-	repo Repository
+type BaseService[T model.BaseEntity, DTO model.BaseDTO[T], CreateDTO model.BaseCreateDTO[T], Repo repository.BaseRepository[T]] struct {
+	repo Repo
 }
 
-func NewBaseService[T model.BaseEntity, DTO model.BaseDTO[T], CreateDTO model.BaseCreateDTO[T], Repository repository.BaseRepository[T]](
-	repo Repository,
-) *BaseService[T, DTO, CreateDTO, Repository] {
-	return &BaseService[T, DTO, CreateDTO, Repository]{repo: repo}
-}
-
-func (s *BaseService[T, DTO, CreateDTO, Repository]) Create(ctx context.Context, dto CreateDTO) (DTO, error) {
+func (s *BaseService[T, DTO, CreateDTO, Repo]) Create(ctx context.Context, dto CreateDTO) (DTO, error) {
 	var zero DTO
 	if err := dto.Validate(); err != nil {
 		return zero, err
@@ -41,7 +35,7 @@ func (s *BaseService[T, DTO, CreateDTO, Repository]) Create(ctx context.Context,
 	return helper.EntityToDTO[T, DTO](saved), nil
 }
 
-func (s *BaseService[T, DTO, CreateDTO, Repository]) GetByID(ctx context.Context, id uuid.UUID) (DTO, error) {
+func (s *BaseService[T, DTO, CreateDTO, Repo]) GetByID(ctx context.Context, id uuid.UUID) (DTO, error) {
 	var zero DTO
 	e, err := s.repo.GetByID(ctx, id)
 	if err != nil {
@@ -53,10 +47,14 @@ func (s *BaseService[T, DTO, CreateDTO, Repository]) GetByID(ctx context.Context
 	return dto, nil
 }
 
-func (s *BaseService[T, DTO, CreateDTO, Repository]) Update(ctx context.Context, id uuid.UUID, dto DTO) (DTO, error) {
+func (s *BaseService[T, DTO, CreateDTO, Repo]) Update(ctx context.Context, id uuid.UUID, dto DTO) (DTO, error) {
 	var zero DTO
 	_, err := s.repo.GetByID(ctx, id)
 	if err != nil {
+		return zero, err
+	}
+
+	if err := dto.Validate(); err != nil {
 		return zero, err
 	}
 
@@ -72,7 +70,7 @@ func (s *BaseService[T, DTO, CreateDTO, Repository]) Update(ctx context.Context,
 	return helper.EntityToDTO[T, DTO](e), nil
 }
 
-func (s *BaseService[T, DTO, CreateDTO, Repository]) List(ctx context.Context, perPage int, page int) ([]DTO, error) {
+func (s *BaseService[T, DTO, CreateDTO, Repo]) List(ctx context.Context, perPage int, page int) ([]DTO, error) {
 	entities, err := s.repo.List(ctx, perPage, page)
 	if err != nil {
 		return nil, err
@@ -84,10 +82,10 @@ func (s *BaseService[T, DTO, CreateDTO, Repository]) List(ctx context.Context, p
 	return results, nil
 }
 
-func (s *BaseService[T, DTO, CreateDTO, Repository]) Delete(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
+func (s *BaseService[T, DTO, CreateDTO, Repo]) Delete(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
 	return s.repo.Delete(ctx, id)
 }
 
-func (s *BaseService[T, DTO, CreateDTO, Repository]) Count(ctx context.Context) (int, error) {
+func (s *BaseService[T, DTO, CreateDTO, Repo]) Count(ctx context.Context) (int, error) {
 	return s.repo.Count(ctx)
 }
