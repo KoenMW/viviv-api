@@ -14,7 +14,6 @@ type User struct {
 	ID        uuid.UUID `bun:"id,pk,type:uuid"`
 	Name      string    `bun:"name,notnull"`
 	Email     string    `bun:"email,unique,notnull"`
-	Provider  string    `bun:"provider,notnull"`
 	OauthID   string    `bun:"oauth_id,notnull"`
 	IsAdmin   bool      `bun:"is_admin,notnull,default:false"`
 	CreatedAt time.Time `bun:"created_at,notnull,default:current_timestamp"`

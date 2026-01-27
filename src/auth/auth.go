@@ -15,11 +15,13 @@ import (
 
 	"github.com/go-pkgz/auth"
 	"github.com/go-pkgz/auth/middleware"
+	"github.com/go-pkgz/auth/provider"
 	"github.com/go-pkgz/auth/token"
 )
 
 type authMiddleware struct {
-	service      *auth.Service
+	userservice  service.UserService
+	authservice  *auth.Service
 	middleware   *middleware.Authenticator
 	tokenservice *token.Service
 }
@@ -33,27 +35,29 @@ func NewAuthMiddleware(userService service.UserService) authPort.AuthMiddleware 
 			}
 			return secret, nil
 		}),
-		ClaimsUpd: token.ClaimsUpdFunc(func(claims token.Claims) token.Claims {
-			// ! if this is empty than I should add it to the database or stop login
-			dbUser, err := userService.GetByOAuth(context.Background(), claims.User.ID)
-			if err == nil {
-				log.Printf("User with OAuth ID %s not found: %v", claims.User.ID, err)
-				claims.User.SetAdmin(dbUser.IsAdmin)
-			}
-			return claims
-		}),
 		TokenDuration:  15 * time.Minute,
 		CookieDuration: 24 * time.Hour,
 		Issuer:         "viviv-api",
 	}
 
 	service := auth.NewService(options)
+
+	appleCfg := provider.AppleConfig{
+		TeamID:   os.Getenv("AEXMPL_APPLE_TID"),
+		ClientID: os.Getenv("AEXMPL_APPLE_CID"),
+		KeyID:    os.Getenv("AEXMPL_APPLE_KEYID"),
+	}
+
 	service.AddProvider("google", os.Getenv("GOOGLE_CLIENT_ID"), os.Getenv("GOOGLE_CLIENT_SECRET"))
+	if err := service.AddAppleProvider(appleCfg, provider.LoadApplePrivateKeyFromFile("PATH_TO_PRIVATE_KEY_FILE")); err != nil {
+		log.Fatalf("[ERROR] failed create to AppleProvider: %v", err)
+	}
 
 	m := service.Middleware()
 
 	return &authMiddleware{
-		service:      service,
+		userservice:  userService,
+		authservice:  service,
 		middleware:   &m,
 		tokenservice: service.TokenService(),
 	}
@@ -63,13 +67,29 @@ func (a *authMiddleware) Trace(next http.Handler) http.Handler {
 	return a.middleware.Trace(next)
 }
 
-func (a *authMiddleware) GenerateJWT(w http.ResponseWriter, user *token.User, provider string) error {
-	user.ID = fmt.Sprintf("%s_%s", provider, user.ID)
+func (a *authMiddleware) mergeWithDBUser(ctx context.Context, pUser *token.User, provider string) (*token.User, error) {
+	user, err := a.userservice.GetOrCreateByOAuthID(ctx, pUser, provider)
+	if err != nil {
+		return nil, err
+	}
+	return &token.User{
+		ID:    user.OauthID,
+		Email: user.Email,
+		Name:  user.Name,
+	}, nil
+}
+
+func (a *authMiddleware) GenerateJWT(w http.ResponseWriter, ctx context.Context, user *token.User, provider string) error {
+	user, err := a.mergeWithDBUser(ctx, user, provider)
+	if err != nil {
+		return err
+	}
+
 	claims := token.Claims{
 		User: user,
 	}
 
-	_, err := a.tokenservice.Set(w, claims)
+	_, err = a.tokenservice.Set(w, claims)
 	return err
 }
 

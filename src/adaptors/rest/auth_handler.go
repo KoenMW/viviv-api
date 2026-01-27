@@ -2,12 +2,15 @@ package rest
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"go-api/src/domain/model"
 	"go-api/src/ports/auth"
 	"net/http"
 
 	"github.com/go-pkgz/auth/token"
+	"github.com/lestrrat-go/jwx/v2/jwk"
+	"github.com/lestrrat-go/jwx/v2/jwt"
 	"google.golang.org/api/idtoken"
 )
 
@@ -24,16 +27,63 @@ func RegisterAuthHandler(mux *http.ServeMux, authMiddleware auth.AuthMiddleware)
 	mux.HandleFunc("GET /logout", handler.Logout)
 }
 
-func (h *AuthHandler) verifyGoogleToken(ctx context.Context, tokenStr string, clientID string) (token.User, error) {
+func verifyGoogleToken(ctx context.Context, tokenStr string, clientID string) (token.User, error) {
 	payload, err := idtoken.Validate(ctx, tokenStr, clientID)
 	if err != nil {
 		return token.User{}, err
 	}
 
+	email, ok := payload.Claims["email"].(string)
+	if !ok {
+		return token.User{}, fmt.Errorf("email claim not found in token")
+	}
+
+	name, ok := payload.Claims["name"].(string)
+	if !ok {
+		name = email
+	}
+
 	return token.User{
 		ID:    payload.Subject,
-		Email: payload.Claims["email"].(string),
+		Email: email,
+		Name:  name,
 	}, nil
+}
+
+const appleJWKS = "https://appleid.apple.com/auth/keys"
+
+func verifyAppleToken(ctx context.Context, tokenStr string, clientID string) (token.User, error) {
+	keySet, err := jwk.Fetch(ctx, appleJWKS)
+	if err != nil {
+		return token.User{}, fmt.Errorf("fetch apple jwks: %w", err)
+	}
+
+	parsed, err := jwt.Parse(
+		[]byte(tokenStr),
+		jwt.WithKeySet(keySet),
+		jwt.WithValidate(true),
+		jwt.WithIssuer("https://appleid.apple.com"),
+		jwt.WithAudience(clientID),
+	)
+	if err != nil {
+		return token.User{}, fmt.Errorf("parse apple token: %w", err)
+	}
+
+	claims, err := parsed.AsMap(ctx)
+	if err != nil {
+		return token.User{}, errors.New("invalid apple claims")
+	}
+
+	return token.User{
+		ID:    claims["sub"].(string),
+		Email: claims["email"].(string),
+		Name:  claims["name"].(string),
+	}, nil
+}
+
+var providerVerifiers = map[string]func(ctx context.Context, tokenStr string, clientID string) (token.User, error){
+	"google": verifyGoogleToken,
+	"apple":  verifyAppleToken,
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
@@ -48,15 +98,15 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	var user token.User
 
-	switch req.Provider {
-	case "google":
-		user, err = h.verifyGoogleToken(r.Context(), req.OAuthID, "")
-	default:
+	verifyFunc, ok := providerVerifiers[req.Provider]
+	if !ok {
 		WriteJSONResponse(w, http.StatusBadRequest, &map[string]string{
 			"message": fmt.Sprintf("unsupported provider: %s", req.Provider),
 		})
 		return
 	}
+
+	user, err = verifyFunc(r.Context(), req.OAuthID, "")
 
 	if err != nil {
 		WriteJSONResponse(w, http.StatusUnauthorized, &map[string]string{
@@ -66,7 +116,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.AuthMiddleware.GenerateJWT(w, &user, req.Provider)
+	err = h.AuthMiddleware.GenerateJWT(w, r.Context(), &user, req.Provider)
 	if err != nil {
 		WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
 			"message": "couldn't generate JWT",
