@@ -1,8 +1,16 @@
 package auth
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/go-pkgz/auth/token"
+)
 
 type AuthMiddleware interface {
-	SelfOrAdmin(next http.Handler) http.Handler
-	Admin(next http.Handler) http.Handler
+	Trace(next http.Handler) http.Handler
+	GenerateJWT(w http.ResponseWriter, user *token.User, provider string) error
+	ResetJWT(w http.ResponseWriter)
+	Auth(next http.HandlerFunc) http.HandlerFunc
+	SelfOrAdmin(next http.HandlerFunc) http.HandlerFunc
+	Admin(next http.HandlerFunc) http.HandlerFunc
 }

@@ -15,7 +15,6 @@ import (
 func main() {
 	godotenv.Load()
 
-	authService := auth.NewAuthService()
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -26,10 +25,15 @@ func main() {
 
 	userRepo := db.NewUserRepository(dbAdapter)
 	userService := service.NewUserService(userRepo)
-	rest.RegisterUserHandler(mux, authService, userService)
+
+	authMiddleware := auth.NewAuthMiddleware(userService)
+
+	rest.RegisterUserHandler(mux, authMiddleware, userService)
+	rest.RegisterAuthHandler(mux, authMiddleware)
 
 	handler := prometheus.PrometheusMiddleware(mux)
 	handler = rest.CORSHandler(handler)
+	handler = authMiddleware.Trace(handler)
 
 	log.Println("Starting server on :8080")
 	log.Fatal(http.ListenAndServe(":8080", handler))
