@@ -14,7 +14,7 @@ type Basehandler[T model.BaseEntity, DTO model.BaseDTO[T], CreateDTO model.BaseC
 }
 
 func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) Create(w http.ResponseWriter, r *http.Request) {
-	createDTO, err := BodyReader[CreateDTO](r)
+	createDTO, err := BodyReader[CreateDTO](r.Body)
 	if err != nil {
 		WriteJSONResponse(
 			w, http.StatusBadRequest, &map[string]string{
@@ -56,7 +56,7 @@ func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) GetByID(w http.Res
 }
 
 func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) List(w http.ResponseWriter, r *http.Request) {
-	page, perPage := parsePagination(r)
+	page, perPage := ParsePagination(r)
 	entities, err := h.service.List(r.Context(), perPage, page)
 	if err != nil {
 		WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
@@ -76,7 +76,7 @@ func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) Update(w http.Resp
 		return
 	}
 
-	updateDTO, err := BodyReader[DTO](r)
+	updateDTO, err := BodyReader[DTO](r.Body)
 	if err != nil {
 		WriteJSONResponse(w, http.StatusBadRequest, &map[string]string{
 			"message": "Invalid request body",

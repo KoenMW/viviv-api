@@ -28,3 +28,5 @@ var NoRowsAffected = "no rows affected"
 var UnauthorizedAccess = "unauthorized access"
 var MissingAuthToken = "missing authentication token"
 var EmptyRole = "role cannot be empty"
+
+var ErrMissingField = "missing required field"

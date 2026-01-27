@@ -87,7 +87,7 @@ var providerVerifiers = map[string]func(ctx context.Context, tokenStr string, cl
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
-	req, err := BodyReader[model.LoginRequest](r)
+	req, err := BodyReader[*model.LoginRequest](r.Body)
 	if err != nil {
 		WriteJSONResponse(w, http.StatusBadRequest, &map[string]string{
 			"message": "invalid request body",

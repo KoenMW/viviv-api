@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"go-api/src/domain/core"
+	"go-api/src/domain/model"
 	"io"
 	"log"
 	"net/http"
@@ -14,25 +15,24 @@ import (
 	"github.com/google/uuid"
 )
 
-func BodyReader[T any](req *http.Request) (T, error) {
-	defer req.Body.Close()
+func BodyReader[T model.Validatable](body io.ReadCloser) (T, error) {
+	defer body.Close()
 
-	body, err := io.ReadAll(req.Body)
+	zero := model.NewEntity[T]()
+
+	data, err := io.ReadAll(body)
 	if err != nil {
-		var zero T
-		return zero, errors.New(core.UnableToReadBody)
+		return zero, errors.New("unable to read body")
 	}
 
-	var data T
-	if err := json.Unmarshal(body, &data); err != nil {
-		var zero T
+	if err := json.Unmarshal(data, &zero); err != nil {
 		return zero, err
 	}
 
-	return data, nil
+	return zero, nil
 }
 
-func parsePagination(r *http.Request) (int, int) {
+func ParsePagination(r *http.Request) (int, int) {
 	q := r.URL.Query()
 
 	page := 1
@@ -63,7 +63,7 @@ func WriteJSONResponse[T any](w http.ResponseWriter, statusCode int, data *T) er
 func ParsePathID(r *http.Request) (uuid.UUID, error) {
 	idStr := r.PathValue("id")
 	if idStr == "" {
-		return uuid.Nil, errors.New(core.InvalidId)
+		return uuid.Nil, errors.New(core.EmptyId)
 	}
 
 	id, err := uuid.Parse(idStr)
@@ -73,6 +73,7 @@ func ParsePathID(r *http.Request) (uuid.UUID, error) {
 
 	return id, nil
 }
+
 func CORSHandler(next http.Handler) http.Handler {
 	env := os.Getenv("ENV")
 
