@@ -23,10 +23,7 @@ func (s *UserService) GetByOAuth(ctx context.Context, oauthID string) (*model.Us
 func (s *UserService) GetOrCreateByOAuthID(ctx context.Context, pUser *token.User, provider string) (*model.User, error) {
 	pUser.ID = fmt.Sprintf("%s_%s", provider, pUser.ID)
 	user, err := s.repo.GetByOAuth(ctx, pUser.ID)
-	if err != nil {
-		return nil, err
-	}
-	if user != nil {
+	if user != nil && err == nil {
 		return user, nil
 	}
 

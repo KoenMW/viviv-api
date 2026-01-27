@@ -2,6 +2,7 @@ package main
 
 import (
 	"go-api/src/adaptors/db"
+	migration "go-api/src/adaptors/db/migrations"
 	"go-api/src/adaptors/rest"
 	"go-api/src/auth"
 	"go-api/src/domain/service"
@@ -22,6 +23,7 @@ func main() {
 	})
 
 	dbAdapter := db.NewBun()
+	migration.NewMigrations(dbAdapter)
 
 	userRepo := db.NewUserRepository(dbAdapter)
 	userService := service.NewUserService(userRepo)

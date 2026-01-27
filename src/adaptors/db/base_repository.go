@@ -7,8 +7,10 @@ import (
 	"go-api/src/domain/model"
 
 	dbPort "go-api/src/ports/db"
+	"go-api/src/ports/repository"
 
 	"github.com/google/uuid"
+	"github.com/uptrace/bun"
 )
 
 type BaseRepository[T model.BaseEntity] struct {
@@ -16,10 +18,14 @@ type BaseRepository[T model.BaseEntity] struct {
 	zero T
 }
 
-func NewBaseRepository[T model.BaseEntity](db dbPort.DB) *BaseRepository[T] {
+func NewBaseRepository[T model.BaseEntity](db dbPort.DB) repository.BaseRepository[T] {
 	repo := &BaseRepository[T]{db: db, zero: model.NewEntity[T]()}
 
 	return repo
+}
+
+func (r *BaseRepository[T]) GetDB(ctx context.Context) (*bun.DB, error) {
+	return r.db.GetDB(ctx)
 }
 
 func (r *BaseRepository[T]) Create(ctx context.Context, entity T) (T, error) {
@@ -54,12 +60,19 @@ func (r *BaseRepository[T]) GetByID(ctx context.Context, id uuid.UUID) (T, error
 func (r *BaseRepository[T]) Update(ctx context.Context, id uuid.UUID, entity T) (T, error) {
 	db, err := r.db.GetDB(ctx)
 	if err != nil {
-		return r.zero, err
+		return entity, err
 	}
 
-	_, err = db.NewUpdate().Model(entity).Where(
-		core.WhereId, id,
-	).Exec(ctx)
+	res, err := db.NewUpdate().Model(entity).Where(core.WhereId, id).Exec(ctx)
+	if err != nil {
+		return entity, err
+	}
+
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		return entity, errors.New(core.NoRowsAffected)
+	}
+
 	return entity, err
 }
 
@@ -113,7 +126,7 @@ func (r *BaseRepository[T]) Count(ctx context.Context) (int, error) {
 	}
 
 	var count int
-	err = db.NewSelect().Model(new(T)).ColumnExpr("count(*)").Scan(ctx, &count)
+	err = db.NewSelect().Model(r.zero).ColumnExpr("count(*)").Scan(ctx, &count)
 	if err != nil {
 		return 0, err
 	}

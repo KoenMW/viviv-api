@@ -8,24 +8,24 @@ import (
 	"log"
 
 	dbPort "go-api/src/ports/db"
-	repoPort "go-api/src/ports/repository"
+	"go-api/src/ports/repository"
 
 	"github.com/google/uuid"
 	"github.com/uptrace/bun"
 )
 
 type QuestionnaireRepository struct {
-	*BaseRepository[*model.Questionnaire]
+	repository.BaseRepository[*model.Questionnaire]
 }
 
-func NewQuestionnaireRepository(db dbPort.DB) repoPort.QuestionnaireRepository {
+func NewQuestionnaireRepository(db dbPort.DB) repository.QuestionnaireRepository {
 	return &QuestionnaireRepository{
 		BaseRepository: NewBaseRepository[*model.Questionnaire](db),
 	}
 }
 
 func (r *QuestionnaireRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.Questionnaire, error) {
-	db, err := r.db.GetDB(ctx)
+	db, err := r.GetDB(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (r *QuestionnaireRepository) Create(
 	questionnaire *model.Questionnaire,
 ) (*model.Questionnaire, error) {
 
-	db, err := r.db.GetDB(ctx)
+	db, err := r.GetDB(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,6 @@ func (r *QuestionnaireRepository) Create(
 		}
 
 		if len(questionnaire.Questions) > 0 {
-			log.Printf("Inserting %d questions", len(questionnaire.Questions))
 			if _, err := tx.NewInsert().
 				Model(&questionnaire.Questions).
 				Exec(ctx); err != nil {
@@ -75,7 +74,7 @@ func (r *QuestionnaireRepository) Create(
 	})
 
 	if err != nil {
-		log.Printf("Error creating questionnaire: %v", err)
+		log.Printf("[ERROR] Error creating questionnaire: %v", err)
 		return nil, err
 	}
 
@@ -88,7 +87,7 @@ func (r *QuestionnaireRepository) Update(
 	questionnaire *model.Questionnaire,
 ) (*model.Questionnaire, error) {
 
-	db, err := r.db.GetDB(ctx)
+	db, err := r.GetDB(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +121,6 @@ func (r *QuestionnaireRepository) Update(
 			questionnaire.Questions[i].QuestionnaireID = questionnaire.ID
 		}
 
-		log.Printf("Inserting %d questions", len(questionnaire.Questions))
 		if len(questionnaire.Questions) > 0 {
 			if _, err := tx.NewInsert().
 				Model(&questionnaire.Questions).
@@ -135,7 +133,7 @@ func (r *QuestionnaireRepository) Update(
 	})
 
 	if err != nil {
-		log.Printf("Error updating questionnaire: %v", err)
+		log.Printf("[ERROR] Error updating questionnaire: %v", err)
 		return nil, err
 	}
 

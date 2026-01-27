@@ -77,7 +77,7 @@ func CORSHandler(next http.Handler) http.Handler {
 	env := os.Getenv("ENV")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Printf("CORSHandler: Handling request %s %s", r.Method, r.URL.Path)
+		log.Printf("[INFO] CORSHandler: Handling request %s %s", r.Method, r.URL.Path)
 		origin := r.Header.Get("Origin")
 
 		if env == "dev" || strings.HasSuffix(origin, ".github.io") {

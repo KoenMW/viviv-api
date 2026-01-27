@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"go-api/src/ports/db"
+	"log"
 	"os"
 
 	"github.com/uptrace/bun"
@@ -38,6 +39,8 @@ func (b *bunDB) GetDB(ctx context.Context) (*bun.DB, error) {
 	}
 
 	b.bun = bun.NewDB(sqldb, pgdialect.New())
+
+	log.Println("[INFO] connected to Postgres")
 
 	for _, f := range b.notifyFuncs {
 		f(ctx)

@@ -52,14 +52,14 @@ func (dto *QuestionnaireDTO) ApplyToEntity(entity *Questionnaire) {
 	}
 }
 
-func (dto *QuestionnaireDTO) RecieveEntity(entity *Questionnaire) {
+func (dto *QuestionnaireDTO) ReceiveEntity(entity *Questionnaire) {
 	dto.ID = entity.ID
 	dto.Title = entity.Title
 	dto.Color = entity.Color
 	dto.Questions = make([]QuestionDTO, len(entity.Questions))
 	for i, question := range entity.Questions {
 		var questionDTO QuestionDTO
-		questionDTO.RecieveEntity(&question)
+		questionDTO.ReceiveEntity(&question)
 		dto.Questions[i] = questionDTO
 	}
 }

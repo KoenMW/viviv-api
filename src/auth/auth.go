@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"log"
 	"net/http"
 	"os"
 	"time"
@@ -14,7 +13,6 @@ import (
 
 	"github.com/go-pkgz/auth"
 	"github.com/go-pkgz/auth/middleware"
-	"github.com/go-pkgz/auth/provider"
 	"github.com/go-pkgz/auth/token"
 )
 
@@ -41,16 +39,16 @@ func NewAuthMiddleware(userService service.UserService) authPort.AuthMiddleware 
 
 	service := auth.NewService(options)
 
-	appleCfg := provider.AppleConfig{
-		TeamID:   os.Getenv("AEXMPL_APPLE_TID"),
-		ClientID: os.Getenv("AEXMPL_APPLE_CID"),
-		KeyID:    os.Getenv("AEXMPL_APPLE_KEYID"),
-	}
+	// appleCfg := provider.AppleConfig{
+	// 	TeamID:   os.Getenv("AEXMPL_APPLE_TID"),
+	// 	ClientID: os.Getenv("AEXMPL_APPLE_CID"),
+	// 	KeyID:    os.Getenv("AEXMPL_APPLE_KEYID"),
+	// }
 
 	service.AddProvider("google", os.Getenv("GOOGLE_CLIENT_ID"), os.Getenv("GOOGLE_CLIENT_SECRET"))
-	if err := service.AddAppleProvider(appleCfg, provider.LoadApplePrivateKeyFromFile("PATH_TO_PRIVATE_KEY_FILE")); err != nil {
-		log.Fatalf("[ERROR] failed create to AppleProvider: %v", err)
-	}
+	// if err := service.AddAppleProvider(appleCfg, provider.LoadApplePrivateKeyFromFile("./apple/AuthKey.p8")); err != nil {
+	// 	log.Fatalf("[ERROR] failed create to AppleProvider: %v", err)
+	// }
 
 	m := service.Middleware()
 

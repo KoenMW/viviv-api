@@ -44,7 +44,7 @@ func (dto *TopicDTO) ApplyToEntity(entity *Topic) {
 	entity.Color = dto.Color
 }
 
-func (dto *TopicDTO) RecieveEntity(entity *Topic) {
+func (dto *TopicDTO) ReceiveEntity(entity *Topic) {
 	dto.ID = entity.ID
 	dto.Name = entity.Name
 	dto.Color = entity.Color

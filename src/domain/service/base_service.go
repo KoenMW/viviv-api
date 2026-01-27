@@ -87,3 +87,7 @@ func (s *BaseService[T, DTO, CreateDTO, Repository]) List(ctx context.Context, p
 func (s *BaseService[T, DTO, CreateDTO, Repository]) Delete(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
 	return s.repo.Delete(ctx, id)
 }
+
+func (s *BaseService[T, DTO, CreateDTO, Repository]) Count(ctx context.Context) (int, error) {
+	return s.repo.Count(ctx)
+}

@@ -8,20 +8,20 @@ import (
 )
 
 type UserRepository struct {
-	*BaseRepository[*model.User]
+	repository.BaseRepository[*model.User]
 }
 
 func (r *UserRepository) GetByOAuth(ctx context.Context, oauthID string) (*model.User, error) {
-	db, err := r.db.GetDB(ctx)
+	db, err := r.GetDB(ctx)
 	if err != nil {
-		return r.zero, err
+		return nil, err
 	}
 
 	var user model.User
 	err = db.NewSelect().
 		Model(&user).
 		Where("oauth_id = ?", oauthID).
-		Scan(ctx, &user)
+		Scan(ctx)
 	if err != nil {
 		return nil, err
 	}

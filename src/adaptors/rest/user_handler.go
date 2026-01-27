@@ -6,19 +6,16 @@ import (
 	authMiddleware "go-api/src/ports/auth"
 	"go-api/src/ports/repository"
 	"go-api/src/ports/service"
-	"log"
 	"net/http"
 
 	"github.com/go-pkgz/auth/token"
 )
 
 type UserHandler struct {
-	Basehandler[*model.User, *model.UserDTO, *model.CreateUserDTO, repository.UserRepository, service.UserService]
-	UserService service.UserService
+	*Basehandler[*model.User, *model.UserDTO, *model.CreateUserDTO, repository.UserRepository, service.UserService]
 }
 
 func (h *UserHandler) hello(w http.ResponseWriter, r *http.Request) {
-	log.Println("Hello handler called")
 	user, err := token.GetUserInfo(r)
 	if err != nil {
 		WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
@@ -28,8 +25,6 @@ func (h *UserHandler) hello(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("Hello handler accessed by user: %v", user)
-
 	WriteJSONResponse(w, http.StatusOK, &map[string]string{
 		"message": fmt.Sprintf("Hello %v", user.Name),
 	})
@@ -37,7 +32,9 @@ func (h *UserHandler) hello(w http.ResponseWriter, r *http.Request) {
 
 func RegisterUserHandler(mux *http.ServeMux, auth authMiddleware.AuthMiddleware, s service.UserService) {
 	handler := &UserHandler{
-		UserService: s,
+		Basehandler: &Basehandler[*model.User, *model.UserDTO, *model.CreateUserDTO, repository.UserRepository, service.UserService]{
+			service: s,
+		},
 	}
 
 	RegisterCRUD(mux, "/users", handler)

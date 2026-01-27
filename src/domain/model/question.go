@@ -53,7 +53,7 @@ func (dto *QuestionDTO) ApplyToEntity(entity *Question) {
 	entity.Content = dto.Content
 }
 
-func (dto *QuestionDTO) RecieveEntity(entity *Question) {
+func (dto *QuestionDTO) ReceiveEntity(entity *Question) {
 	dto.ID = entity.ID
 	dto.TopicID = entity.TopicID
 	dto.QuestionnaireID = entity.QuestionnaireID
