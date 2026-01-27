@@ -5,6 +5,7 @@ import (
 	"go-api/src/domain/model"
 	"go-api/src/ports/repository"
 	"go-api/src/ports/service"
+	"log"
 	"net/http"
 
 	"github.com/google/uuid"
@@ -98,10 +99,25 @@ func (h *Basehandler[T, DTO, CreateDTO, S]) Update(w http.ResponseWriter, r *htt
 	}
 
 	if err := updateDTO.Validate(); err != nil {
-		WriteJSONResponse(w, http.StatusBadRequest, &map[string]string{
-			"message": "Validation failed",
-			"error":   err.Error(),
-		})
+		log.Println("Validation error:", err)
+		switch err.Error() {
+		case core.EmptyName, core.EmptyCity, core.EmptyPostcode, core.EmptyStreet, core.EmptyHouseNumber,
+			core.EmptyTopic, core.EmptyCoordsX, core.EmptyCoordsY, core.ErrUnableToReadBody, core.InvalidTopicID:
+			WriteJSONResponse(w, http.StatusBadRequest, &map[string]string{
+				"message": "Validation failed",
+				"error":   err.Error(),
+			})
+		case core.ProviderNotFound, core.EntityNotFound:
+			WriteJSONResponse(w, http.StatusNotFound, &map[string]string{
+				"message": "Entity not found",
+				"error":   err.Error(),
+			})
+		default:
+			WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
+				"message": "Failed to validate update DTO",
+				"error":   err.Error(),
+			})
+		}
 		return
 	}
 
@@ -145,7 +161,7 @@ func (h *Basehandler[T, DTO, CreateDTO, S]) Delete(w http.ResponseWriter, r *htt
 	deletedID, err := h.service.Delete(r.Context(), id)
 	if err != nil {
 		switch err.Error() {
-		case core.EntityNotFound:
+		case core.EntityNotFound, core.ProviderNotFound:
 			WriteJSONResponse(w, http.StatusNotFound, &map[string]string{
 				"message": "Entity not found",
 				"error":   err.Error(),

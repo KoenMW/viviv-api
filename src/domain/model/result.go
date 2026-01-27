@@ -17,6 +17,7 @@ type Score struct {
 type Result struct {
 	NumOfResults int     `json:"numOfResults"`
 	Alpha        float64 `json:"alpha"`
+	Coordinates  Point   `json:"-"`
 	Postcode     string  `json:"postcode"`
 	Scores       []Score `json:"scores"`
 }

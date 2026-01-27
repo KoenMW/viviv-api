@@ -22,11 +22,11 @@ func BodyReader[T model.Validatable](body io.ReadCloser) (T, error) {
 
 	data, err := io.ReadAll(body)
 	if err != nil {
-		return zero, errors.New("unable to read body")
+		return zero, errors.New(core.ErrUnableToReadBody)
 	}
 
 	if err := json.Unmarshal(data, &zero); err != nil {
-		return zero, err
+		return zero, errors.New(core.ErrUnableToReadBody)
 	}
 
 	return zero, nil
@@ -51,6 +51,16 @@ func ParsePagination(r *http.Request) (int, int) {
 	}
 
 	return page, perPage
+}
+
+func ParseTopic(r *http.Request) (string, error) {
+	topic := r.PathValue("topic")
+
+	if topic == "" {
+		return topic, errors.New(core.MissingTopic)
+	}
+
+	return topic, nil
 }
 
 func WriteJSONResponse[T any](w http.ResponseWriter, statusCode int, data *T) error {

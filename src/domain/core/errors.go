@@ -31,6 +31,8 @@ var EmptyRole = "role cannot be empty"
 
 var ErrMissingField = "missing required field"
 
+var ErrUnableToReadBody = "unable to read body"
+
 var (
 	InvalidID            = "invalid id"
 	ProviderNotFound     = "provider not found"
