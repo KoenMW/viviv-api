@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"go-api/src/domain/model"
 	authMiddleware "go-api/src/ports/auth"
-	"go-api/src/ports/repository"
 	"go-api/src/ports/service"
 	"net/http"
 
@@ -12,7 +11,7 @@ import (
 )
 
 type UserHandler struct {
-	*Basehandler[*model.User, *model.UserDTO, *model.CreateUserDTO, repository.UserRepository, service.UserService]
+	*Basehandler[*model.User, *model.UserDTO, *model.CreateUserDTO, service.UserService]
 }
 
 func (h *UserHandler) hello(w http.ResponseWriter, r *http.Request) {
@@ -32,7 +31,7 @@ func (h *UserHandler) hello(w http.ResponseWriter, r *http.Request) {
 
 func RegisterUserHandler(mux *http.ServeMux, auth authMiddleware.AuthMiddleware, s service.UserService) {
 	handler := &UserHandler{
-		Basehandler: &Basehandler[*model.User, *model.UserDTO, *model.CreateUserDTO, repository.UserRepository, service.UserService]{
+		Basehandler: &Basehandler[*model.User, *model.UserDTO, *model.CreateUserDTO, service.UserService]{
 			service: s,
 		},
 	}

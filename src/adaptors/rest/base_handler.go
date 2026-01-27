@@ -1,6 +1,7 @@
 package rest
 
 import (
+	"go-api/src/domain/core"
 	"go-api/src/domain/model"
 	"go-api/src/ports/repository"
 	"go-api/src/ports/service"
@@ -9,16 +10,27 @@ import (
 	"github.com/google/uuid"
 )
 
-type Basehandler[T model.BaseEntity, DTO model.BaseDTO[T], CreateDTO model.BaseCreateDTO[T], Repository repository.BaseRepository[T], Service service.BaseService[T, DTO, CreateDTO, Repository]] struct {
-	service Service
+type Basehandler[T model.BaseEntity, DTO model.BaseDTO[T], CreateDTO model.BaseCreateDTO[T], S service.BaseService[T, DTO, CreateDTO, repository.BaseRepository[T]]] struct {
+	service S
 }
 
-func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) Create(w http.ResponseWriter, r *http.Request) {
+func (h *Basehandler[T, DTO, CreateDTO, S]) Create(w http.ResponseWriter, r *http.Request) {
 	createDTO, err := BodyReader[CreateDTO](r.Body)
 	if err != nil {
 		WriteJSONResponse(
 			w, http.StatusBadRequest, &map[string]string{
 				"message": "Invalid request body",
+				"error":   err.Error(),
+			},
+		)
+		return
+	}
+
+	err = createDTO.Validate()
+	if err != nil {
+		WriteJSONResponse(
+			w, http.StatusBadRequest, &map[string]string{
+				"message": "Validation failed",
 				"error":   err.Error(),
 			},
 		)
@@ -39,7 +51,7 @@ func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) Create(w http.Resp
 	WriteJSONResponse(w, http.StatusCreated, &createdEntity)
 }
 
-func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) GetByID(w http.ResponseWriter, r *http.Request) {
+func (h *Basehandler[T, DTO, CreateDTO, S]) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := ParsePathID(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -55,7 +67,7 @@ func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) GetByID(w http.Res
 	WriteJSONResponse(w, http.StatusOK, &entity)
 }
 
-func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) List(w http.ResponseWriter, r *http.Request) {
+func (h *Basehandler[T, DTO, CreateDTO, S]) List(w http.ResponseWriter, r *http.Request) {
 	page, perPage := ParsePagination(r)
 	entities, err := h.service.List(r.Context(), perPage, page)
 	if err != nil {
@@ -69,7 +81,7 @@ func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) List(w http.Respon
 	WriteJSONResponse(w, http.StatusOK, &entities)
 }
 
-func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) Update(w http.ResponseWriter, r *http.Request) {
+func (h *Basehandler[T, DTO, CreateDTO, S]) Update(w http.ResponseWriter, r *http.Request) {
 	id, err := ParsePathID(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -85,33 +97,83 @@ func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) Update(w http.Resp
 		return
 	}
 
-	updatedEntity, err := h.service.Update(r.Context(), id, updateDTO)
-	if err != nil {
-		WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
-			"message": "Failed to update entity",
+	if err := updateDTO.Validate(); err != nil {
+		WriteJSONResponse(w, http.StatusBadRequest, &map[string]string{
+			"message": "Validation failed",
 			"error":   err.Error(),
 		})
-
 		return
+	}
+
+	updatedEntity, err := h.service.Update(r.Context(), id, updateDTO)
+	if err != nil {
+		switch err.Error() {
+		case core.EntityNotFound:
+			WriteJSONResponse(w, http.StatusNotFound, &map[string]string{
+				"message": "Entity not found",
+				"error":   err.Error(),
+			})
+			return
+		case core.InternalServerError:
+			WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
+				"message": "Failed to update entity",
+				"error":   err.Error(),
+			})
+			return
+		default:
+			WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
+				"message": "Failed to update entity",
+				"error":   err.Error(),
+			})
+			return
+		}
 	}
 
 	WriteJSONResponse(w, http.StatusOK, &updatedEntity)
 }
 
-func (h *Basehandler[T, DTO, CreateDTO, Repository, Service]) Delete(w http.ResponseWriter, r *http.Request) {
+func (h *Basehandler[T, DTO, CreateDTO, S]) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := ParsePathID(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		WriteJSONResponse(w, http.StatusBadRequest, &map[string]string{
+			"message": "Invalid ID",
+			"error":   err.Error(),
+		})
 		return
 	}
 
 	deletedID, err := h.service.Delete(r.Context(), id)
 	if err != nil {
-		http.Error(w, "Failed to delete entity", http.StatusInternalServerError)
+		switch err.Error() {
+		case core.EntityNotFound:
+			WriteJSONResponse(w, http.StatusNotFound, &map[string]string{
+				"message": "Entity not found",
+				"error":   err.Error(),
+			})
+		default:
+			WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
+				"message": "Failed to delete entity",
+				"error":   err.Error(),
+			})
+		}
+	}
+
+	WriteJSONResponse(w, http.StatusNoContent, &map[string]uuid.UUID{
+		"deleted_id": deletedID,
+	})
+}
+
+func (h *Basehandler[T, DTO, CreateDTO, S]) Count(w http.ResponseWriter, r *http.Request) {
+	count, err := h.service.Count(r.Context())
+	if err != nil {
+		WriteJSONResponse(w, http.StatusInternalServerError, &map[string]string{
+			"message": "Failed to count entities",
+			"error":   err.Error(),
+		})
 		return
 	}
 
-	WriteJSONResponse(w, http.StatusOK, &map[string]uuid.UUID{
-		"deleted_id": deletedID,
+	WriteJSONResponse(w, http.StatusOK, &map[string]int{
+		"count": count,
 	})
 }
