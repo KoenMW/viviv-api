@@ -15,10 +15,10 @@ import (
 
 func createTestQuestionnaireMux(dataPoints int) ([]uuid.UUID, *http.ServeMux) {
 	ids, serviceMock := mocks.NewMockQuestionnaireService(dataPoints)
-	handler := rest.NewQuestionnaireHandler(serviceMock)
 
 	mux := http.NewServeMux()
-	rest.RegisterCRUD(mux, "/questionnaires", handler)
+	authMiddlewareMock := mocks.NewAuthMiddlewareMock()
+	rest.RegisterQuestionnaireHandler(mux, authMiddlewareMock, serviceMock)
 
 	return ids, mux
 }

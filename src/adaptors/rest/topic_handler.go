@@ -2,19 +2,22 @@ package rest
 
 import (
 	"go-api/src/domain/model"
+	authMiddleware "go-api/src/ports/auth"
 	"go-api/src/ports/service"
-
-	"go-api/src/ports/handler"
+	"net/http"
 )
 
 type TopicHandler struct {
 	*Basehandler[*model.Topic, *model.TopicDTO, *model.CreateTopicDTO, service.TopicService]
 }
 
-func NewTopicHandler(svc service.TopicService) handler.Basehandler {
-	return &TopicHandler{
+func RegisterTopicHandler(mux *http.ServeMux, auth authMiddleware.AuthMiddleware, s service.TopicService) {
+	handler := &TopicHandler{
 		Basehandler: &Basehandler[*model.Topic, *model.TopicDTO, *model.CreateTopicDTO, service.TopicService]{
-			service: svc,
+			service: s,
 		},
 	}
+
+	// ! still needs auth middleware integration
+	RegisterCRUD(mux, "/topics", handler)
 }

@@ -33,6 +33,18 @@ func main() {
 	rest.RegisterUserHandler(mux, authMiddleware, userService)
 	rest.RegisterAuthHandler(mux, authMiddleware)
 
+	questionRepo := db.NewQuestionRepository(dbAdapter)
+	questionService := service.NewQuestionService(questionRepo)
+	rest.RegisterQuestionHandler(mux, authMiddleware, questionService)
+
+	topicRepo := db.NewTopicRepository(dbAdapter)
+	topicService := service.NewTopicService(topicRepo)
+	rest.RegisterTopicHandler(mux, authMiddleware, topicService)
+
+	questionnaireRepo := db.NewQuestionnaireRepository(dbAdapter)
+	questionnaireService := service.NewQuestionnaireService(questionnaireRepo)
+	rest.RegisterQuestionnaireHandler(mux, authMiddleware, questionnaireService)
+
 	handler := prometheus.PrometheusMiddleware(mux)
 	handler = rest.CORSHandler(handler)
 	handler = authMiddleware.Trace(handler)

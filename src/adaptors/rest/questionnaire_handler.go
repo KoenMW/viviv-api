@@ -2,19 +2,22 @@ package rest
 
 import (
 	"go-api/src/domain/model"
+	authMiddleware "go-api/src/ports/auth"
 	"go-api/src/ports/service"
-
-	"go-api/src/ports/handler"
+	"net/http"
 )
 
 type QuestionnaireHandler struct {
 	*Basehandler[*model.Questionnaire, *model.QuestionnaireDTO, *model.CreateQuestionnaireDTO, service.QuestionnaireService]
 }
 
-func NewQuestionnaireHandler(svc service.QuestionnaireService) handler.Basehandler {
-	return &QuestionnaireHandler{
+func RegisterQuestionnaireHandler(mux *http.ServeMux, auth authMiddleware.AuthMiddleware, s service.QuestionnaireService) {
+	handler := &QuestionnaireHandler{
 		Basehandler: &Basehandler[*model.Questionnaire, *model.QuestionnaireDTO, *model.CreateQuestionnaireDTO, service.QuestionnaireService]{
-			service: svc,
+			service: s,
 		},
 	}
+
+	// ! still needs auth middleware integration
+	RegisterCRUD(mux, "/questionnaires", handler)
 }

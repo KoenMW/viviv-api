@@ -15,10 +15,9 @@ import (
 
 func createTestTopicMux(dataPoints int) ([]uuid.UUID, *http.ServeMux) {
 	ids, serviceMock := mocks.NewMockTopicService(dataPoints)
-	handler := rest.NewTopicHandler(serviceMock)
-
 	mux := http.NewServeMux()
-	rest.RegisterCRUD(mux, "/topics", handler)
+	authMiddlewareMock := mocks.NewAuthMiddlewareMock()
+	rest.RegisterTopicHandler(mux, authMiddlewareMock, serviceMock)
 
 	return ids, mux
 }
