@@ -48,14 +48,19 @@ func (m *MockQuestionnaireRepository) GetByID(ctx context.Context, id uuid.UUID)
 	return questionnaire, nil
 }
 
-func (m *MockQuestionnaireRepository) List(ctx context.Context, page int, pageSize int) ([]*model.Questionnaire, error) {
-	questionnaires := make([]*model.Questionnaire, 0, len(m.data))
+func (m *MockQuestionnaireRepository) List(ctx context.Context, page int, pageSize int) ([]*model.ListQuestionnairesDTO, error) {
+	questionnaires := make([]*model.ListQuestionnairesDTO, 0, len(m.data))
 	index := 0
 	start := (page - 1) * pageSize
 	end := start + pageSize
 	for _, questionnaire := range m.data {
 		if index >= start && index < end {
-			questionnaires = append(questionnaires, questionnaire)
+			questionnaires = append(questionnaires, &model.ListQuestionnairesDTO{
+				ID:        questionnaire.ID,
+				Title:     questionnaire.Title,
+				Questions: len(questionnaire.Questions),
+				Color:     questionnaire.Color,
+			})
 		}
 		index++
 	}

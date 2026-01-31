@@ -64,8 +64,8 @@ func (m *MockQuestionnaireService) GetByID(ctx context.Context, id uuid.UUID) (*
 	return dtoResult, nil
 }
 
-func (m *MockQuestionnaireService) List(ctx context.Context, page int, pageSize int) ([]*model.QuestionnaireDTO, error) {
-	questionnaires := make([]*model.QuestionnaireDTO, 0, len(m.data))
+func (m *MockQuestionnaireService) List(ctx context.Context, page int, pageSize int) ([]*model.ListQuestionnairesDTO, error) {
+	questionnaires := make([]*model.ListQuestionnairesDTO, 0, len(m.data))
 
 	index := 0
 	start := (page - 1) * pageSize
@@ -73,8 +73,12 @@ func (m *MockQuestionnaireService) List(ctx context.Context, page int, pageSize 
 
 	for _, questionnaire := range m.data {
 		if index >= start && index < end {
-			dto := &model.QuestionnaireDTO{}
-			dto.ReceiveEntity(questionnaire)
+			dto := &model.ListQuestionnairesDTO{
+				ID:        questionnaire.ID,
+				Title:     questionnaire.Title,
+				Color:     questionnaire.Color,
+				Questions: 10,
+			}
 			questionnaires = append(questionnaires, dto)
 		}
 		index++

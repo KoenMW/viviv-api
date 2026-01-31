@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"errors"
+	"fmt"
 	"go-api/src/domain/core"
 	"go-api/src/domain/model"
 	"log"
@@ -38,6 +39,48 @@ func (r *QuestionnaireRepository) GetByID(ctx context.Context, id uuid.UUID) (*m
 		Scan(ctx)
 
 	return &entity, err
+}
+
+func (r *QuestionnaireRepository) List(ctx context.Context, perPage int, page int) ([]*model.ListQuestionnairesDTO, error) {
+	db, err := r.GetDB(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	query := fmt.Sprintf(`
+		SELECT 
+			q.id,
+			q.title,
+			COUNT(ques.id) AS questions,
+			q.color
+		FROM questionnaires as q
+		LEFT JOIN questions as ques ON q.id = ques.questionnaire_id
+		GROUP BY q.id
+		ORDER BY q.created_at DESC
+		LIMIT %d OFFSET %d
+	`, perPage, (page-1)*perPage)
+
+	var entities []*model.ListQuestionnairesDTO
+	rows, err := db.Query(query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var dto model.ListQuestionnairesDTO
+		if err := rows.Scan(
+			&dto.ID,
+			&dto.Title,
+			&dto.Questions,
+			&dto.Color,
+		); err != nil {
+			return nil, err
+		}
+		entities = append(entities, &dto)
+	}
+
+	return entities, err
 }
 
 func (r *QuestionnaireRepository) Create(

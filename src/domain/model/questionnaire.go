@@ -98,3 +98,10 @@ func (dto *CreateQuestionnaireDTO) ApplyToEntity(entity *Questionnaire) {
 	entity.Title = dto.Title
 	entity.Color = dto.Color
 }
+
+type ListQuestionnairesDTO struct {
+	ID        uuid.UUID  `json:"id"`
+	Title     string     `json:"title"`
+	Questions int        `json:"questions"`
+	Color     core.Color `json:"color"`
+}
